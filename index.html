@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Captive Portal Generator</title>
+
+  <!-- ============================================================
+       FULLY SELF-CONTAINED CSS - NO EXTERNAL DEPENDENCIES
+       All styling is embedded. Works beautifully offline.
+       ============================================================ -->
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #22223a;
+      --accent: #6c5ce7;
+      --accent2: #a29bfe;
+      --accent-glow: rgba(108, 92, 231, 0.4);
+      --text: #e0e0e0;
+      --text-secondary: #b0b0c0;
+      --text-muted: #8888a0;
+      --border: #2a2a40;
+      --success: #00cec9;
+      --warning: #fdcb6e;
+      --danger: #ff7675;
+      --danger-glow: rgba(255, 118, 117, 0.35);
+      --input-bg: #252540;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.35);
+      --font: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(108, 92, 231, 0.12) 0%, transparent 55%),
+        radial-gradient(ellipse at 75% 85%, rgba(0, 206, 201, 0.08) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 50%, rgba(255, 118, 117, 0.04) 0%, transparent 70%);
+      font-family: var(--font);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      animation: subtleDrift 40s linear infinite;
+    }
+    @keyframes subtleDrift {
+      0% { background-position: 0 0; }
+      100% { background-position: 64px 64px; }
+    }
+
+    .main-container {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 640px;
+    }
+
+    /* Header */
+    .header { text-align: center; margin-bottom: 28px; }
+    .header .icon-circle {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: var(--surface2); border: 2px solid var(--border);
+      margin-bottom: 10px;
+      box-shadow: 0 0 30px var(--accent-glow);
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px var(--accent-glow); }
+      50% { box-shadow: 0 0 40px rgba(108, 92, 231, 0.65); }
+    }
+    .header .icon-circle svg {
+      width: 28px; height: 28px; fill: none;
+      stroke: var(--accent2); stroke-width: 2;
+    }
+    .header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.3px; color: #fff; margin: 0; }
+    .header .subtitle { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Card */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px 26px 22px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+
+    .section-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.2px; color: var(--text-muted);
+      margin: 18px 0 10px; padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title:first-of-type { margin-top: 0; }
+    .section-title .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block; font-size: 0.82rem; font-weight: 600;
+      color: var(--text-secondary); margin-bottom: 4px; letter-spacing: 0.2px;
+    }
+    .form-group input[type="text"],
+    .form-group input[type="password"],
+    .form-group input[type="number"],
+    .form-group input[type="url"],
+    .form-group input[type="color"],
+    .form-group select,
+    .form-group textarea {
+      width: 100%; padding: 11px 14px;
+      background: var(--input-bg); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); color: #fff;
+      font-size: 0.95rem; font-family: var(--font);
+      transition: var(--transition); outline: none;
+    }
+    .form-group textarea { resize: vertical; min-height: 60px; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+      background: #2a2a48;
+    }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: #5a5a78; }
+    .form-group select {
+      appearance: none; -webkit-appearance: none; cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238888a0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center;
+      padding-right: 36px;
+    }
+    .form-group select option { background: var(--surface2); color: #fff; }
+
+    .form-group input[type="color"] {
+      height: 44px; padding: 4px 8px; cursor: pointer;
+    }
+    .form-group input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .form-group input[type="color"]::-webkit-color-swatch { border-radius: var(--radius-xs); border: none; }
+
+    .form-group .file-upload-wrapper { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .form-group .file-upload-wrapper input[type="file"] { flex: 1; min-width: 180px; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; margin-bottom: 6px;
+    }
+    .toggle-row .toggle-label { font-size: 0.88rem; font-weight: 600; color: var(--text); letter-spacing: 0.2px; }
+    .toggle-row .toggle-hint { font-size: 0.7rem; color: var(--text-muted); display: block; }
+
+    .toggle-switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #3a3a55; border-radius: 26px;
+      transition: var(--transition); border: 1.5px solid var(--border);
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute; height: 18px; width: 18px;
+      left: 3px; bottom: 3px; background: #ccc; border-radius: 50%;
+      transition: var(--transition); box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--accent); border-color: var(--accent2);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(22px); background: #fff;
+    }
+
+    .conditional-panel {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 16px;
+      margin-top: 6px; margin-bottom: 10px; display: none;
+      animation: fadeSlideIn 0.3s ease;
+    }
+    .conditional-panel.active { display: block; }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .conditional-panel .inline-row {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    }
+    .conditional-panel .inline-row .form-group { flex: 1; min-width: 100px; margin-bottom: 0; }
+    .conditional-panel .unit-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+
+    .device-options { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .device-chip { position: relative; cursor: pointer; }
+    .device-chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .device-chip .chip-visual {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 16px; border-radius: 30px;
+      background: var(--input-bg); border: 1.5px solid var(--border);
+      font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);
+      transition: var(--transition); user-select: none; white-space: nowrap;
+    }
+    .device-chip .chip-visual .chip-icon { width: 18px; height: 18px; flex-shrink: 0; }
+    .device-chip input:checked + .chip-visual {
+      background: rgba(108, 92, 231, 0.2); border-color: var(--accent);
+      color: #fff; box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .device-chip input:checked + .chip-visual .chip-icon {
+      filter: drop-shadow(0 0 6px var(--accent-glow));
+    }
+
+    .checkbox-row {
+      display: flex; align-items: center; gap: 10px;
+      margin: 12px 0 6px; cursor: pointer;
+      font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;
+    }
+    .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    .btn-submit {
+      flex: 1; padding: 13px 20px;
+      background: var(--accent); color: #fff;
+      font-size: 0.95rem; font-weight: 700; font-family: var(--font);
+      letter-spacing: 0.3px; border: none; border-radius: var(--radius-sm);
+      cursor: pointer; transition: var(--transition);
+      box-shadow: 0 6px 20px var(--accent-glow);
+      position: relative; overflow: hidden;
+    }
+    .btn-submit:hover { background: #7d6ff0; box-shadow: 0 8px 28px rgba(108, 92, 231, 0.55); transform: translateY(-1px); }
+    .btn-submit:active { transform: scale(0.97); transition: 0.1s; }
+    .btn-submit.download {
+      background: #00cec9; box-shadow: 0 6px 20px rgba(0, 206, 201, 0.3);
+    }
+    .btn-submit.download:hover { background: #00e6df; box-shadow: 0 8px 28px rgba(0, 206, 201, 0.5); }
+    .btn-submit::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+      pointer-events: none; border-radius: var(--radius-sm);
+    }
+
+    /* Preview area */
+    .preview-box {
+      margin-top: 20px; border: 2px dashed var(--border); border-radius: var(--radius);
+      padding: 20px; background: rgba(0,0,0,0.2);
+    }
+    .preview-box h4 {
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-muted); margin-bottom: 14px; text-align: center;
+    }
+    .preview-frame {
+      background: #fff; border-radius: var(--radius-sm); overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .preview-frame .portal-header {
+      padding: 24px 16px 12px; text-align: center; background: #f8f9fa;
+    }
+    .preview-frame .portal-header img {
+      max-width: 140px; max-height: 70px; object-fit: contain;
+      display: block; margin: 0 auto 12px;
+    }
+    .preview-frame .portal-header h2 {
+      margin: 0; font-size: 1.2rem; font-weight: 700;
+    }
+    .preview-frame .portal-header p {
+      font-size: 0.8rem; margin: 4px 0 0; opacity: 0.7;
+    }
+    .preview-frame .portal-body {
+      padding: 20px 16px; text-align: center;
+    }
+    .preview-frame .portal-body .btn-connect {
+      background: #6c5ce7; color: #fff; border: none;
+      padding: 12px 28px; border-radius: 8px; font-weight: 600;
+      font-size: 0.95rem; cursor: pointer; transition: 0.2s;
+    }
+    .preview-frame .portal-body .btn-connect:hover {
+      filter: brightness(1.1); transform: translateY(-1px);
+    }
+
+    /* JSON preview */
+    .json-preview-toggle {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.75rem; color: var(--text-muted); cursor: pointer;
+      margin-top: 14px; justify-content: center; letter-spacing: 0.3px;
+      transition: var(--transition); user-select: none;
+    }
+    .json-preview-toggle:hover { color: var(--accent2); }
+    .json-preview-toggle .arrow { display: inline-block; transition: var(--transition); font-size: 0.7rem; }
+    .json-preview-toggle .arrow.open { transform: rotate(180deg); }
+    .json-preview {
+      display: none; background: #0a0a14; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 16px; margin-top: 8px;
+      font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 0.78rem; color: #c0c0d0; white-space: pre-wrap; word-break: break-all;
+      max-height: 220px; overflow-y: auto; line-height: 1.5;
+      animation: fadeSlideIn 0.3s ease;
+    }
+    .json-preview.active { display: block; }
+    .json-preview .key { color: #fdcb6e; }
+    .json-preview .string { color: #00cec9; }
+    .json-preview .boolean { color: #ff7675; }
+    .json-preview .number { color: #a29bfe; }
+
+    .toast {
+      position: fixed; top: 20px; left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 22px;
+      font-weight: 600; font-size: 0.9rem; z-index: 999;
+      box-shadow: var(--shadow-lg); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none; text-align: center; max-width: 90vw;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: var(--success); color: var(--success); }
+    .toast.error { border-color: var(--danger); color: var(--danger); }
+
+    @media (max-width: 480px) {
+      .card { padding: 20px 16px 16px; }
+      .header h1 { font-size: 1.4rem; }
+      .device-options { gap: 6px; }
+      .device-chip .chip-visual { padding: 8px 12px; font-size: 0.76rem; gap: 5px; }
+      .conditional-panel .inline-row { flex-direction: column; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="main-container">
+    <div class="header">
+      <div class="icon-circle">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h.01"/>
+          <path d="M8.5 16.5a5 5 0 0 1 7 0"/>
+          <path d="M5 12.5a10 10 0 0 1 14 0"/>
+          <path d="M1.5 8.5a16 16 0 0 1 21 0"/>
+        </svg>
+      </div>
+      <h1>Captive Portal Generator</h1>
+      <p class="subtitle">Configure & download your branded portal · fully self-contained</p>
+    </div>
+
+    <div class="card">
+      <form id="portalForm" autocomplete="off">
+
+        <!-- Wi-Fi Setup -->
+        <div class="section-title"><span class="dot"></span> Wi-Fi Setup</div>
+        <div class="form-group">
+          <label for="ssid">Wi-Fi Name (SSID)</label>
+          <input type="text" id="ssid" placeholder="e.g. MyGuestNetwork" required />
+        </div>
+        <div class="form-group">
+          <label for="pwd">Password</label>
+          <input type="password" id="pwd" placeholder="Enter Wi-Fi password" required />
+        </div>
+
+        <!-- Access Limits -->
+        <div class="section-title"><span class="dot"></span> Access Limits</div>
+
+        <div class="toggle-row">
+          <span>
+            <span class="toggle-label">⏱ Time Limit</span>
+            <span class="toggle-hint">Restrict internet duration after connection</span>
+          </span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="enableTimeLimit" onchange="togglePanel('timePanel', this)" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="conditional-panel" id="timePanel">
+          <div class="inline-row">
+            <div class="form-group">
+              <label for="timeValue">Duration</label>
+              <input type="number" id="timeValue" value="60" min="1" max="1440" placeholder="e.g. 60" />
+            </div>
+            <div class="form-group" style="max-width:130px;">
+              <label for="timeUnit">Unit</label>
+              <select id="timeUnit">
+                <option value="minutes">Minutes</option>
+                <option value="hours">Hours</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <span>
+            <span class="toggle-label">📊 Data Limit</span>
+            <span class="toggle-hint">Cap total data usage per session</span>
+          </span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="enableDataLimit" onchange="togglePanel('dataPanel', this)" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="conditional-panel" id="dataPanel">
+          <div class="inline-row">
+            <div class="form-group">
+              <label for="dataValue">Amount</label>
+              <input type="number" id="dataValue" value="500" min="1" max="102400" placeholder="e.g. 500" />
+            </div>
+            <div class="form-group" style="max-width:130px;">
+              <label for="dataUnit">Unit</label>
+              <select id="dataUnit">
+                <option value="MB">MB</option>
+                <option value="GB">GB</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Device Restrictions -->
+        <div class="section-title"><span class="dot"></span> Device Restrictions</div>
+
+        <div class="toggle-row">
+          <span>
+            <span class="toggle-label">📱 Filter by Device Type</span>
+            <span class="toggle-hint">Only allow specific devices to connect</span>
+          </span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="enableDeviceFilter" onchange="togglePanel('devicePanel', this)" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="conditional-panel" id="devicePanel">
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">Select allowed device types:</p>
+          <div class="device-options">
+            <label class="device-chip">
+              <input type="checkbox" class="device-check" value="pc" />
+              <span class="chip-visual">
+                <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+                PC / Laptop
+              </span>
+            </label>
+            <label class="device-chip">
+              <input type="checkbox" class="device-check" value="android" />
+              <span class="chip-visual">
+                <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+                </svg>
+                Android
+              </span>
+            </label>
+            <label class="device-chip">
+              <input type="checkbox" class="device-check" value="iphone" />
+              <span class="chip-visual">
+                <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+                </svg>
+                iPhone
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Branding Section (NEW) -->
+        <div class="section-title"><span class="dot"></span> Branding</div>
+
+        <div class="form-group">
+          <label for="portalTitle">Portal Title</label>
+          <input type="text" id="portalTitle" value="Free Wi-Fi" placeholder="Welcome headline" />
+        </div>
+        <div class="form-group">
+          <label for="portalSubtitle">Subtitle / Message</label>
+          <textarea id="portalSubtitle" placeholder="Enjoy fast, free internet access.">Enjoy fast, free internet access.</textarea>
+        </div>
+
+        <!-- Logo input: URL + optional file upload -->
+        <div class="form-group">
+          <label for="logoUrl">Logo Image URL (optional)</label>
+          <input type="url" id="logoUrl" placeholder="https://example.com/logo.png" oninput="updatePortalPreview()" />
+        </div>
+        <div class="form-group">
+          <label>…or upload a logo file</label>
+          <div class="file-upload-wrapper">
+            <input type="file" id="logoFile" accept="image/*" onchange="handleLogoFile(this)" />
+            <span style="font-size:0.75rem;color:var(--text-muted)" id="fileStatus">No file chosen</span>
+          </div>
+          <input type="hidden" id="logoDataUri" value="" />
+        </div>
+
+        <!-- Colour customisation -->
+        <div class="inline-row" style="gap:10px; margin-top:8px;">
+          <div class="form-group" style="flex:1;">
+            <label for="bgColor">Background</label>
+            <input type="color" id="bgColor" value="#f0f4ff" onchange="updatePortalPreview()" />
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label for="textColor">Text</label>
+            <input type="color" id="textColor" value="#1e1e2f" onchange="updatePortalPreview()" />
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label for="btnColor">Button</label>
+            <input type="color" id="btnColor" value="#6c5ce7" onchange="updatePortalPreview()" />
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label for="cardBg">Card</label>
+            <input type="color" id="cardBg" value="#ffffff" onchange="updatePortalPreview()" />
+          </div>
+        </div>
+
+        <!-- Save to storage -->
+        <div class="section-title"><span class="dot"></span> Storage</div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="savetostorage" />
+          <span>💾 Save configuration to device storage</span>
+        </label>
+
+        <!-- Buttons -->
+        <div class="btn-row">
+          <button type="button" class="btn-submit" onclick="submitJSON()">
+            💾 Save Config to Server
+          </button>
+          <button type="button" class="btn-submit download" onclick="generateAndDownload()">
+            ⬇️ Generate & Download Portal
+          </button>
+        </div>
+
+        <!-- Live preview of the generated portal -->
+        <div class="preview-box">
+          <h4>🔍 Live Portal Preview</h4>
+          <div class="preview-frame" id="portalPreview">
+            <div class="portal-header" id="prevHeader" style="background: #ffffff;">
+              <img id="prevLogo" src="" alt="Logo" style="display: none;">
+              <h2 id="prevTitle">Free Wi-Fi</h2>
+              <p id="prevSubtitle">Enjoy fast, free internet access.</p>
+            </div>
+            <div class="portal-body" id="prevBody">
+              <button class="btn-connect" id="prevBtn">Connect</button>
+              <p style="font-size:0.7rem; margin-top:12px; opacity:0.6;">
+                Click to accept and connect
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- JSON preview -->
+        <div class="json-preview-toggle" onclick="toggleJsonPreview()">
+          <span class="arrow" id="jsonArrow">▶</span> Preview JSON Output
+        </div>
+        <div class="json-preview" id="jsonPreview"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    //  Utility: toggle conditional panels
+    // -------------------------------------------------------------
+    function togglePanel(panelId, checkbox) {
+      const panel = document.getElementById(panelId);
+      panel.classList.toggle('active', checkbox.checked);
+      updateAllPreviews();
+    }
+
+    // -------------------------------------------------------------
+    //  Handle logo file upload → convert to data URI
+    // -------------------------------------------------------------
+    function handleLogoFile(input) {
+      const file = input.files[0];
+      const status = document.getElementById('fileStatus');
+      const dataUriField = document.getElementById('logoDataUri');
+      if (!file) {
+        status.textContent = 'No file chosen';
+        dataUriField.value = '';
+        updatePortalPreview();
+        return;
+      }
+      status.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        dataUriField.value = e.target.result;
+        updatePortalPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // -------------------------------------------------------------
+    //  Update the live portal preview
+    // -------------------------------------------------------------
+    function updatePortalPreview() {
+      const logoUrl = document.getElementById('logoUrl').value.trim();
+      const logoData = document.getElementById('logoDataUri').value;
+      const title = document.getElementById('portalTitle').value || 'Free Wi-Fi';
+      const subtitle = document.getElementById('portalSubtitle').value || 'Enjoy fast, free internet access.';
+      const bgColor = document.getElementById('bgColor').value;
+      const textColor = document.getElementById('textColor').value;
+      const btnColor = document.getElementById('btnColor').value;
+      const cardBg = document.getElementById('cardBg').value;
+
+      const prevFrame = document.getElementById('portalPreview');
+      const prevHeader = document.getElementById('prevHeader');
+      const prevLogo = document.getElementById('prevLogo');
+      const prevTitle = document.getElementById('prevTitle');
+      const prevSubtitle = document.getElementById('prevSubtitle');
+      const prevBtn = document.getElementById('prevBtn');
+
+      // Apply colours
+      prevFrame.style.background = bgColor;
+      prevFrame.style.color = textColor;
+      prevHeader.style.background = cardBg;
+      prevBtn.style.background = btnColor;
+      prevBtn.style.color = '#fff';
+
+      // Logo
+      if (logoData) {
+        prevLogo.src = logoData;
+        prevLogo.style.display = 'block';
+      } else if (logoUrl) {
+        prevLogo.src = logoUrl;
+        prevLogo.style.display = 'block';
+      } else {
+        prevLogo.removeAttribute('src');
+        prevLogo.style.display = 'none';
+      }
+
+      prevTitle.textContent = title;
+      prevSubtitle.textContent = subtitle;
+    }
+
+    // -------------------------------------------------------------
+    //  Build the complete JSON config (unchanged structure)
+    // -------------------------------------------------------------
+    function buildJsonData() {
+      const data = {
+        ssid: document.getElementById('ssid').value || '',
+        pwd: document.getElementById('pwd').value || '',
+        savetostorage: document.getElementById('savetostorage').checked,
+        limits: {}
+      };
+
+      const enableTime = document.getElementById('enableTimeLimit').checked;
+      data.limits.time = {
+        enabled: enableTime,
+        value: enableTime ? (parseInt(document.getElementById('timeValue').value) || 0) : null,
+        unit: enableTime ? document.getElementById('timeUnit').value : null
+      };
+
+      const enableData = document.getElementById('enableDataLimit').checked;
+      data.limits.data = {
+        enabled: enableData,
+        value: enableData ? (parseInt(document.getElementById('dataValue').value) || 0) : null,
+        unit: enableData ? document.getElementById('dataUnit').value : null
+      };
+
+      const enableDevice = document.getElementById('enableDeviceFilter').checked;
+      const checkedDevices = [];
+      document.querySelectorAll('.device-check:checked').forEach(cb => checkedDevices.push(cb.value));
+      data.limits.devices = {
+        enabled: enableDevice,
+        allowed: enableDevice ? checkedDevices : []
+      };
+
+      return data;
+    }
+
+    // -------------------------------------------------------------
+    //  Update the JSON preview with syntax highlighting
+    // -------------------------------------------------------------
+    function updateJsonPreview() {
+      const preview = document.getElementById('jsonPreview');
+      if (!preview.classList.contains('active')) return;
+
+      const data = buildJsonData();
+      const rawJson = JSON.stringify(data, null, 2);
+      const highlighted = rawJson
+        .replace(/("(?:[^"\\]|\\.)*")\s*:/g, '<span class="key">$1</span>:')
+        .replace(/: (\d+\.?\d*)/g, ': <span class="number">$1</span>')
+        .replace(/: (true|false)/g, ': <span class="boolean">$1</span>')
+        .replace(/: "(.*?)"/g, ': <span class="string">"$1"</span>')
+        .replace(/: null/g, ': <span class="boolean">null</span>');
+      preview.innerHTML = highlighted;
+    }
+
+    function toggleJsonPreview() {
+      const preview = document.getElementById('jsonPreview');
+      const arrow = document.getElementById('jsonArrow');
+      const isActive = preview.classList.contains('active');
+      preview.classList.toggle('active', !isActive);
+      arrow.classList.toggle('open', !isActive);
+      if (!isActive) updateJsonPreview();
+    }
+
+    // -------------------------------------------------------------
+    //  Update all previews (JSON + visual) on any change
+    // -------------------------------------------------------------
+    function updateAllPreviews() {
+      updateJsonPreview();
+      updatePortalPreview();
+    }
+
+    // Attach listeners for real-time updates
+    document.querySelectorAll('input, select, textarea, .device-check, #enableTimeLimit, #enableDataLimit, #enableDeviceFilter')
+      .forEach(el => {
+        el.addEventListener('change', updateAllPreviews);
+        el.addEventListener('input', updateAllPreviews);
+      });
+
+    // -------------------------------------------------------------
+    //  Toast notification
+    // -------------------------------------------------------------
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast ' + type + ' show';
+      clearTimeout(toast._timeout);
+      toast._timeout = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // -------------------------------------------------------------
+    //  Submit JSON config to /sendJSON (unchanged)
+    // -------------------------------------------------------------
+    function submitJSON() {
+      const data = buildJsonData();
+
+      if (!data.ssid.trim()) {
+        showToast('⚠️ Please enter a Wi-Fi name (SSID).', 'error');
+        document.getElementById('ssid').focus();
+        return;
+      }
+      if (!data.pwd.trim()) {
+        showToast('⚠️ Please enter a password.', 'error');
+        document.getElementById('pwd').focus();
+        return;
+      }
+      if (data.limits.time.enabled && (!data.limits.time.value || data.limits.time.value < 1)) {
+        showToast('⚠️ Please set a valid time limit duration.', 'error');
+        return;
+      }
+      if (data.limits.data.enabled && (!data.limits.data.value || data.limits.data.value < 1)) {
+        showToast('⚠️ Please set a valid data limit amount.', 'error');
+        return;
+      }
+      if (data.limits.devices.enabled && data.limits.devices.allowed.length === 0) {
+        showToast('⚠️ Please select at least one device type.', 'error');
+        return;
+      }
+
+      console.log('📤 Submitting JSON to /sendJSON:', JSON.stringify(data, null, 2));
+
+      fetch('/sendJSON', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(res => {
+        if (!res.ok) throw new Error('Server responded with ' + res.status);
+        showToast('✅ Portal settings saved successfully!', 'success');
+      })
+      .catch(err => {
+        console.warn('⚠️ Fetch failed (expected if no server):', err.message);
+        showToast('📋 JSON ready (server unreachable — check console)', 'success');
+      });
+
+      const preview = document.getElementById('jsonPreview');
+      preview.classList.add('active');
+      document.getElementById('jsonArrow').classList.add('open');
+      updateJsonPreview();
+    }
+
+    // -------------------------------------------------------------
+    //  Generate the full downloadable captive portal HTML
+    // -------------------------------------------------------------
+    function generatePortalHTML() {
+      const ssid = document.getElementById('ssid').value || 'MyWiFi';
+      const pwd = document.getElementById('pwd').value || '';
+      const savetostorage = document.getElementById('savetostorage').checked;
+
+      // Branding
+      const title = document.getElementById('portalTitle').value || 'Free Wi-Fi';
+      const subtitle = document.getElementById('portalSubtitle').value || 'Enjoy fast, free internet access.';
+      const logoUrl = document.getElementById('logoUrl').value.trim();
+      const logoData = document.getElementById('logoDataUri').value;
+      const bgColor = document.getElementById('bgColor').value;
+      const textColor = document.getElementById('textColor').value;
+      const btnColor = document.getElementById('btnColor').value;
+      const cardBg = document.getElementById('cardBg').value;
+
+      // Build logo image tag
+      let logoSrc = '';
+      if (logoData) logoSrc = logoData;
+      else if (logoUrl) logoSrc = logoUrl;
+      const logoImg = logoSrc ? `<img src="${logoSrc}" alt="Logo" style="max-width:180px; max-height:80px; object-fit:contain; display:block; margin:0 auto 16px;">` : '';
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHTML(title)}</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: ${bgColor}; color: ${textColor};
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .portal-card {
+      background: ${cardBg};
+      border-radius: 20px; padding: 36px 28px 28px;
+      max-width: 400px; width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .portal-card h1 {
+      font-size: 1.8rem; font-weight: 700; margin-bottom: 4px;
+    }
+    .portal-card p {
+      font-size: 0.95rem; opacity: 0.8; margin-bottom: 24px;
+    }
+    .btn-connect {
+      background: ${btnColor}; color: #fff;
+      border: none; padding: 14px 32px; border-radius: 12px;
+      font-size: 1.1rem; font-weight: 700; cursor: pointer;
+      transition: 0.2s; display: inline-block; text-decoration: none;
+    }
+    .btn-connect:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    .save-row {
+      margin-top: 20px; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .save-row input { accent-color: ${btnColor}; width: 18px; height: 18px; }
+    .message { margin-top: 20px; font-size: 0.8rem; opacity: 0.6; }
+  </style>
+</head>
+<body>
+  <div class="portal-card">
+    ${logoImg}
+    <h1>${escapeHTML(title)}</h1>
+    <p>${escapeHTML(subtitle)}</p>
+    <button class="btn-connect" id="connectBtn">Connect</button>
+    <label class="save-row">
+      <input type="checkbox" id="saveCheck" ${savetostorage ? 'checked' : ''}>
+      Save to storage
+    </label>
+    <div class="message" id="statusMsg"></div>
+  </div>
+
+  <script>
+    document.getElementById('connectBtn').addEventListener('click', function() {
+      const save = document.getElementById('saveCheck').checked;
+      const payload = {
+        ssid: "${escapeHTML(ssid)}",
+        pwd: "${escapeHTML(pwd)}",
+        savetostorage: save
+      };
+      const status = document.getElementById('statusMsg');
+      status.textContent = 'Connecting…';
+
+      fetch('/sendJSON', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(res => {
+        if (!res.ok) throw new Error('Network error');
+        status.textContent = '✅ Connected! You may close this page.';
+        // Optional: redirect to a success page
+      })
+      .catch(err => {
+        status.textContent = '❌ Connection failed. Please try again.';
+        console.error(err);
+      });
+    });
+  <\\/script>
+</body>
+</html>`;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // -------------------------------------------------------------
+    //  Trigger download of the portal HTML file
+    // -------------------------------------------------------------
+    function generateAndDownload() {
+      const htmlContent = generatePortalHTML();
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'captive-portal.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📥 Portal HTML downloaded!', 'success');
+    }
+
+    // Initialise previews on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      updatePortalPreview();
+      updateJsonPreview();
+      console.log('🚀 Captive Portal Generator ready (with branding & download).');
+    });
+  </script>
+</body>
+</html>
